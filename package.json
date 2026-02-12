@@ -1,0 +1,29 @@
+{
+  "name": "student-attendance-system",
+  "version": "1.0.0",
+  "description": "Sistem Absensi Siswa Berbasis QR Code dengan Node.js, MongoDB, dan Apache Cordova",
+  "main": "server/server.js",
+  "scripts": {
+    "server": "cd server && npm start",
+    "server:dev": "cd server && npm run dev",
+    "seed": "cd server && node seed.js",
+    "build:android": "cd cordova-app && cordova build android",
+    "build:android:release": "cd cordova-app && cordova build android --release"
+  },
+  "keywords": [
+    "attendance",
+    "qr-code",
+    "student",
+    "school",
+    "nodejs",
+    "mongodb",
+    "cordova",
+    "android"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/student-attendance-system"
+  }
+}

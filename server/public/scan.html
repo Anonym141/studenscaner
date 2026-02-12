@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan QR Code - StudentDB</title>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+      body {
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.header {
+    background: white;
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    border-left: 5px solid #16a34a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h1 {
+    color: #16a34a;
+    font-size: 22px;
+}
+
+.container {
+    background: white;
+    padding: 16px;
+    border-radius: 6px;
+    max-width: 500px;
+    margin: 0 auto;
+    border: 1px solid #e5e7eb;
+}
+
+#reader {
+    border: 2px dashed #16a34a;
+    border-radius: 6px;
+    margin-bottom: 16px;
+}
+
+.info {
+    background: #f0fdf4;
+    border-left: 4px solid #16a34a;
+    padding: 12px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+
+.info p {
+    font-size: 12px;
+    color: #166534;
+}
+
+/* Result */
+.result-success {
+    background: #dcfce7;
+    border: 1px solid #16a34a;
+}
+
+.result-error {
+    background: #fee2e2;
+    border: 1px solid #ef4444;
+}
+
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📸 Scan QR Code</h1>
+        <a href="index.html" class="btn">← Kembali</a>
+    </div>
+    <div class="container">
+        <div class="info">
+            <p><strong>📋 Cara Scan:</strong></p>
+            <p>• Arahkan kamera ke QR Code siswa</p>
+            <p>• QR Code hanya berlaku 15 menit</p>
+        </div>
+        <div id="reader"></div>
+        <div id="result" class="result"></div>
+    </div>
+    <script>
+        var apiUrl = 'http://localhost:3000';
+        var scanner;
+        var processing = false;
+
+        function showResult(success, message, data) {
+            var resultDiv = document.getElementById('result');
+            resultDiv.className = 'result ' + (success ? 'result-success' : 'result-error');
+            var html = '<h3>' + (success ? '✅ Berhasil!' : '❌ Gagal!') + '</h3><p>' + message + '</p>';
+            if (success && data) {
+                html += '<p><strong>NIS:</strong> ' + data.nis + '</p>';
+                html += '<p><strong>Nama:</strong> ' + data.nama + '</p>';
+                html += '<p><strong>Kelas:</strong> ' + data.kelas + '</p>';
+                html += '<p><strong>Waktu:</strong> ' + data.waktu + '</p>';
+            }
+            resultDiv.innerHTML = html;
+            resultDiv.style.display = 'block';
+            setTimeout(function() {
+                resultDiv.style.display = 'none';
+                processing = false;
+            }, 5000);
+        }
+
+        function onScanSuccess(decodedText) {
+            if (processing) return;
+            processing = true;
+            fetch(apiUrl + '/api/scan-qr', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: decodedText })
+            })
+            .then(function(response) { return response.json(); })
+            .then(function(result) {
+                if (result.success) {
+                    showResult(true, result.message, result.data);
+                } else {
+                    showResult(false, result.message, null);
+                }
+            })
+            .catch(function(error) {
+                console.error('Scan error:', error);
+                showResult(false, 'Terjadi kesalahan saat memproses', null);
+            });
+        }
+
+        function startScanner() {
+            scanner = new Html5Qrcode("reader");
+            scanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                onScanSuccess,
+                function() {}
+            ).catch(function(err) {
+                document.getElementById('result').innerHTML = '<div class="result result-error" style="display: block;"><h3>❌ Tidak dapat mengakses kamera</h3><p>Pastikan Anda memberikan izin akses kamera</p></div>';
+            });
+        }
+
+        window.onload = startScanner;
+    </script>
+</body>
+</html>

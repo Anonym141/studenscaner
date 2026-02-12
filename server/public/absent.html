@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tidak Hadir - StudentDB</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Header */
+.header {
+    background: white;
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    border-left: 5px solid #16a34a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h1 {
+    color: #16a34a;
+    font-size: 22px;
+}
+
+.btn {
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    background: #e5e7eb;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #333;
+}
+
+/* Container */
+.container {
+    background: white;
+    padding: 16px;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+}
+
+/* Stat */
+.stat-box {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    padding: 16px;
+    border-radius: 6px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.stat-box h3 {
+    font-size: 13px;
+    color: #9a3412;
+}
+
+.stat-box .number {
+    font-size: 32px;
+    font-weight: bold;
+    color: #c2410c;
+}
+
+/* Badge */
+.badge {
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 10px;
+}
+
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 Daftar Tidak Hadir</h1>
+        <a href="index.html" class="btn">← Kembali</a>
+    </div>
+    <div class="container">
+        <div class="stat-box"><h3>Total Siswa Tidak Hadir</h3><div class="number" id="totalAbsen">0</div></div>
+        <div id="loading" class="loading"><p>Memuat data...</p></div>
+        <div id="tableContainer" style="display: none;">
+            <table>
+                <thead>
+                    <tr><th>No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Jurusan</th><th>Status</th></tr>
+                </thead>
+                <tbody id="absentBody"></tbody>
+            </table>
+        </div>
+        <div id="empty" style="display: none;">
+            <div class="empty"><h3>✅ Semua Siswa Sudah Hadir!</h3><p>Tidak ada siswa yang belum hadir</p></div>
+        </div>
+    </div>
+    <script>
+        var apiUrl = 'http://localhost:3000';
+
+        function loadAbsentStudents() {
+            fetch(apiUrl + '/api/attendance/absent')
+            .then(function(response) { return response.json(); })
+            .then(function(result) {
+                var loading = document.getElementById('loading');
+                var tableContainer = document.getElementById('tableContainer');
+                var empty = document.getElementById('empty');
+                var tbody = document.getElementById('absentBody');
+                loading.style.display = 'none';
+                if (result.success && result.data.length > 0) {
+                    tableContainer.style.display = 'block';
+                    empty.style.display = 'none';
+                    var html = '';
+                    for (var i = 0; i < result.data.length; i++) {
+                        var item = result.data[i];
+                        html += '<tr><td>' + (i + 1) + '</td><td>' + item.nis + '</td><td>' + item.nama + '</td><td>' + item.kelas + '</td><td>' + item.jurusan + '</td><td><span class="badge">Tidak Hadir</span></td></tr>';
+                    }
+                    tbody.innerHTML = html;
+                    document.getElementById('totalAbsen').textContent = result.data.length;
+                } else {
+                    tableContainer.style.display = 'none';
+                    empty.style.display = 'block';
+                    document.getElementById('totalAbsen').textContent = '0';
+                }
+            })
+            .catch(function(error) {
+                document.getElementById('loading').innerHTML = '<p style="color: red;">Gagal memuat data</p>';
+            });
+        }
+
+        setInterval(loadAbsentStudents, 30000);
+        loadAbsentStudents();
+    </script>
+</body>
+</html>

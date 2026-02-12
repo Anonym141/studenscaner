@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home - StudenApp</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #f3f4f6;
+        min-height: 100vh;
+        padding: 20px;
+        color: #333;
+      }
+
+      /* Header */
+      .header {
+        background: white;
+        padding: 14px 18px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-left: 5px solid #16a34a;
+      }
+
+      .header h1 {
+        color: #16a34a;
+        font-size: 18px;
+      }
+
+      .header-buttons {
+        display: flex;
+        gap: 8px;
+      }
+
+      .btn-header {
+        padding: 6px 12px;
+        background: #e5e7eb;
+        border: none;
+        border-radius: 4px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      /* Main Container */
+      .container {
+        background: white;
+        padding: 20px;
+        border-radius: 6px;
+        max-width: 480px;
+        margin: 0 auto;
+        border: 1px solid #e5e7eb;
+      }
+
+      h2 {
+        text-align: center;
+        font-size: 18px;
+        margin-bottom: 4px;
+      }
+
+      .subtitle {
+        text-align: center;
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 20px;
+      }
+
+      /* QR Box */
+      .qr-box {
+        background: #f9fafb;
+        border: 1px dashed #16a34a;
+        padding: 20px;
+        border-radius: 6px;
+        text-align: center;
+        min-height: 260px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .placeholder {
+        font-size: 42px;
+        color: #9ca3af;
+      }
+
+      .timer {
+        font-size: 24px;
+        font-weight: bold;
+        color: #16a34a;
+      }
+
+      .timer.warning {
+        color: #dc2626;
+      }
+
+      /* Button */
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #16a34a;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 12px;
+      }
+
+      button:disabled {
+        background: #9ca3af;
+      }
+
+      /* Stats */
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .stat-card {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 4px;
+        padding: 12px;
+        text-align: center;
+      }
+
+      .stat-card .label {
+        font-size: 12px;
+        color: #6b7280;
+      }
+
+      .stat-card .value {
+        font-size: 22px;
+        font-weight: bold;
+        color: #16a34a;
+      }
+
+      /* Info */
+      .info-box {
+        background: #f0fdf4;
+        border-left: 4px solid #16a34a;
+        padding: 12px;
+        border-radius: 4px;
+        margin-top: 16px;
+        font-size: 12px;
+        color: #166534;
+      }
+
+      /* Alert */
+      .alert {
+        padding: 10px;
+        border-radius: 4px;
+        font-size: 13px;
+        margin-bottom: 14px;
+      }
+
+      .alert-success {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div>
+        <h1>✅ StudenApp</h1>
+        <div style="font-size: 12px; color: #666" id="greeting"></div>
+      </div>
+      <div class="header-buttons">
+        <button class="btn-header" onclick="goToProfile()">Profil</button>
+        <button class="btn-header" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <h2>QR Code Absensi</h2>
+      <p class="subtitle">Generate QR untuk absensi hari ini</p>
+
+      <div id="alert" class="alert"></div>
+
+      <div class="qr-box">
+        <div id="qrcode"></div>
+        <div id="placeholder">
+          <div class="placeholder">✅</div>
+          <p style="color: #666">
+            Tekan tombol dibawah untuk<br />generate QR Code
+          </p>
+        </div>
+      </div>
+
+      <div id="timerBox" style="display: none; text-align: center">
+        <p style="color: #666; font-size: 14px">QR Code kadaluarsa dalam:</p>
+        <div class="timer" id="timer">15:00</div>
+      </div>
+
+      <button id="generateBtn" onclick="generateQR()">
+        🎫 Generate QR Code
+      </button>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="label">Generate Hari Ini</div>
+          <div class="value" id="todayCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Sisa Kesempatan</div>
+          <div class="value" id="remaining">2</div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <p><strong>ℹ️ Informasi:</strong></p>
+        <p>• QR Code berlaku 15 menit</p>
+        <p>• Maksimal 2x generate per hari</p>
+        <p>• Tunjukkan ke guru untuk scan</p>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+      const API_URL = "http://localhost:3000";
+
+      /* ========== LOAD QR (sementara kosong) ========== */
+      function loadSavedQR() {
+        // MODE BEBAS → tidak load QR lama
+        console.log("Load QR disabled (dev mode)");
+      }
+
+      /* ========== GENERATE QR ========== */
+      async function generateQR() {
+        try {
+          const student = JSON.parse(localStorage.getItem("student"));
+          if (!student) {
+            alert("Silakan login ulang");
+            window.location.href = "student-login.html";
+            return;
+          }
+
+          const res = await fetch(`${API_URL}/qr/generate`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              nis: student.nis,
+            }),
+          });
+
+          const data = await res.json();
+          if (!data.success) {
+            alert("Gagal generate QR");
+            return;
+          }
+
+          const qrText = data.token_qr;
+
+          document.getElementById("qr-result").innerHTML = `
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrText}">
+      <p><b>Token:</b> ${qrText}</p>
+    `;
+        } catch (err) {
+          console.error(err);
+          alert("Error generate QR");
+        }
+      }
+
+      /* ========== INIT ========== */
+      function init() {
+        loadSavedQR();
+      }
+
+      init();
+    </script>
+  </body>
+</html>

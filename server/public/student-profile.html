@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profil - StudenApp</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f3f4f6;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .header {
+        background: white;
+        padding: 14px 18px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        border-left: 5px solid #16a34a;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header h1 {
+        font-size: 18px;
+        color: #16a34a;
+      }
+
+      button {
+        padding: 6px 12px;
+        background: #e5e7eb;
+        border-radius: 4px;
+        border: none;
+        font-size: 13px;
+      }
+
+      .container {
+        background: white;
+        padding: 20px;
+        border-radius: 6px;
+        max-width: 480px;
+        margin: 0 auto;
+        border: 1px solid #e5e7eb;
+      }
+
+      .profile-header {
+        text-align: center;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 16px;
+      }
+
+      .avatar {
+        width: 70px;
+        height: 70px;
+        background: #16a34a;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 34px;
+        margin: 0 auto 10px;
+      }
+
+      .info-item {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 4px;
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+
+      .info-item .label {
+        font-size: 12px;
+        color: #6b7280;
+      }
+
+      .info-item .value {
+        font-size: 14px;
+        font-weight: bold;
+      }
+
+      .btn-logout {
+        margin-top: 16px;
+        width: 100%;
+        padding: 12px;
+        background: #dc2626;
+        color: white;
+        border-radius: 4px;
+        font-weight: bold;
+        border: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>👤 Profil Saya</h1>
+      <button onclick="goBack()">← Kembali</button>
+    </div>
+
+    <div class="container">
+      <div id="loading" class="loading">
+        <p>Memuat profil...</p>
+      </div>
+
+      <div id="profileContent" style="display: none">
+        <div class="profile-header">
+          <div class="avatar">👨‍🎓</div>
+          <h2 id="profileName">-</h2>
+          <p id="profileClass">-</p>
+        </div>
+
+        <div class="info-item">
+          <div class="label">NIS (Nomor Induk Siswa)</div>
+          <div class="value" id="profileNIS">-</div>
+        </div>
+
+        <div class="info-item">
+          <div class="label">Nama Lengkap</div>
+          <div class="value" id="profileFullName">-</div>
+        </div>
+
+        <div class="info-item">
+          <div class="label">Kelas</div>
+          <div class="value" id="profileKelas">-</div>
+        </div>
+
+        <div class="info-item">
+          <div class="label">Jurusan</div>
+          <div class="value" id="profileJurusan">-</div>
+        </div>
+
+        <button class="btn-logout" onclick="logout()">
+          🚪 Keluar dari Akun
+        </button>
+      </div>
+    </div>
+
+<script>
+  const API_URL = "http://localhost:3000";
+  let userData = null;
+
+  function loadProfile() {
+    const data = localStorage.getItem("student");
+
+    if (!data) {
+      window.location.replace("student-login.html");
+      return;
+    }
+
+    userData = JSON.parse(data);
+    displayProfile(userData);
+  }
+
+  function displayProfile(data) {
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("profileContent").style.display = "block";
+
+    document.getElementById("profileName").textContent = data.nama;
+    document.getElementById("profileClass").textContent =
+      `${data.kelas} - ${data.jurusan}`;
+    document.getElementById("profileNIS").textContent = data.nis;
+    document.getElementById("profileFullName").textContent = data.nama;
+    document.getElementById("profileKelas").textContent = data.kelas;
+    document.getElementById("profileJurusan").textContent = data.jurusan;
+  }
+
+  function goBack() {
+    window.location.href = "student-home.html";
+  }
+
+  function logout() {
+    if (confirm("Yakin ingin keluar dari akun?")) {
+      localStorage.removeItem("student");
+      window.location.href = "student-login.html";
+    }
+  }
+
+  window.onload = loadProfile;
+</script>
+
+  </body>
+</html>
